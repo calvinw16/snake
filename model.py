@@ -32,8 +32,7 @@ class DQN_CNN(nn.Module):
         )
 
     def forward(self, x):
-        # x: (B, C, H, W) float32, usually normalized to [0,1]
-        x = x / 3.0
+        # x: (B, C, H, W) float32, binary channels [0,1]
         x = self.features(x)
         x = x.view(x.size(0), -1)
         return self.head(x)

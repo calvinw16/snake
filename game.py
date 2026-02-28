@@ -146,24 +146,34 @@ class SnakeGameAI:
     def get_grid_state(self):
         cols = self.w // BLOCK_SIZE  # 32
         rows = self.h // BLOCK_SIZE  # 24
-        grid = np.zeros((rows, cols), dtype=np.uint8)
 
-        # food
+        # 4 binary channels: board, snake_body, snake_head, food
+        board = np.ones((rows, cols), dtype=np.float32)       # 1 = empty cell
+        snake_body = np.zeros((rows, cols), dtype=np.float32)
+        snake_head = np.zeros((rows, cols), dtype=np.float32)
+        food = np.zeros((rows, cols), dtype=np.float32)
+
+        # food channel
         fx = int(self.food.x // BLOCK_SIZE)
         fy = int(self.food.y // BLOCK_SIZE)
-
         if 0 <= fx < cols and 0 <= fy < rows:
-            grid[fy, fx] = 3
+            food[fy, fx] = 1.0
+            board[fy, fx] = 0.0
 
-        # snake body + head
+        # snake body + head channels
         for i, pt in enumerate(self.snake):
             x = int(pt.x // BLOCK_SIZE)
             y = int(pt.y // BLOCK_SIZE)
             if 0 <= x < cols and 0 <= y < rows:
-                grid[y, x] = 2 if i == 0 else 1
+                if i == 0:
+                    snake_head[y, x] = 1.0
+                else:
+                    snake_body[y, x] = 1.0
+                board[y, x] = 0.0
 
-        assert grid.shape == (24, 32), f"grid shape is {grid.shape}, expected (24, 32)"
-        return grid  # shape (24, 32)
+        grid = np.stack([board, snake_body, snake_head, food], axis=0)  # (4, 24, 32)
+        assert grid.shape == (4, 24, 32), f"grid shape is {grid.shape}, expected (4, 24, 32)"
+        return grid  # shape (4, 24, 32)
 
 
     def _move(self, action):

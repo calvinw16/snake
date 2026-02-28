@@ -21,7 +21,7 @@ class Agent:
         self.epsilon = 0 # randomness
         self.gamma = 0.9 # discount rate
         self.memory = deque(maxlen=MAX_MEMORY) # popleft()
-        self.model = DQN_CNN(in_channels = 4, num_actions=3).to(device)
+        self.model = DQN_CNN(in_channels = 16, num_actions=3).to(device)
         self.trainer = QTrainer(self.model, lr=LR, gamma=self.gamma)
 
         # load weights if they exist
@@ -139,10 +139,10 @@ class FrameStack:
         return self._stack()
 
     def _stack(self) -> np.ndarray:
-        # (k, 84, 84)
-        arr = np.stack(self.frames, axis=0)
-        assert arr.shape[1:] == (24, 32), f"stacked frame shape {arr.shape}"
-        return np.stack(self.frames, axis=0)
+        # Each frame is (4, 24, 32); concatenate along channel axis -> (k*4, 24, 32)
+        arr = np.concatenate(self.frames, axis=0)
+        assert arr.shape == (self.k * 4, 24, 32), f"stacked frame shape {arr.shape}"
+        return arr
 
 def train():
     plot_scores = []
